@@ -1,16 +1,22 @@
 package bowling;
 
-/**
- * Cette classe a pour but d'enregistrer le nombre de quilles abattues lors des
- * lancers successifs d'<b>un seul et même</b> joueur, et de calculer le score
- * final de ce joueur
- */
+
 public class PartieMonoJoueur {
+
+	private final Tour premierTour;
+	private Tour tourCourant;
 
 	/**
 	 * Constructeur
 	 */
 	public PartieMonoJoueur() {
+		// La chaîne est construite de la fin vers le début
+		Tour tour = new DernierTour();
+		for (int numero = 9; numero >= 1; numero--) {
+			tour = new Tour(numero, tour);
+		}
+		premierTour = tour;
+		tourCourant = tour;
 	}
 
 	/**
@@ -21,7 +27,14 @@ public class PartieMonoJoueur {
 	 * @return vrai si le joueur doit lancer à nouveau pour continuer son tour, faux sinon	
 	 */
 	public boolean enregistreLancer(int nombreDeQuillesAbattues) {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+			throw new IllegalStateException("La partie est terminée");
+		}
+		boolean leTourContinue = tourCourant.enregistreLancer(nombreDeQuillesAbattues);
+		if (!leTourContinue && tourCourant.suivant() != null) {
+			tourCourant = tourCourant.suivant();
+		}
+		return leTourContinue;
 	}
 
 	/**
@@ -31,14 +44,14 @@ public class PartieMonoJoueur {
 	 * @return Le score du joueur
 	 */
 	public int score() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return premierTour.scoreCumule();
 	}
 
 	/**
 	 * @return vrai si la partie est terminée pour ce joueur, faux sinon
 	 */
 	public boolean estTerminee() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return tourCourant.suivant() == null && tourCourant.estTermine();
 	}
 
 
@@ -46,7 +59,7 @@ public class PartieMonoJoueur {
 	 * @return Le numéro du tour courant [1..10], ou 0 si le jeu est fini
 	 */
 	public int numeroTourCourant() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return estTerminee() ? 0 : tourCourant.numero;
 	}
 
 	/**
@@ -54,7 +67,6 @@ public class PartieMonoJoueur {
 	 *         est fini
 	 */
 	public int numeroProchainLancer() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return estTerminee() ? 0 : tourCourant.boulesLancees + 1;
 	}
-
 }
